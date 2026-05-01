@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.*;
 
 public class Main {
     static ArrayList<Student> students = new ArrayList<>();
@@ -8,15 +9,18 @@ public class Main {
     public static void main(String[] args) {
         int choice;
 
+        loadFromFile();
+
         do {
-            System.out.println("\n===== Student Management System =====");
+            System.out.println("\n===== JAVA STUDENT MANAGEMENT SYSTEM =====1");
             System.out.println("Total Students in System: " + students.size());
             System.out.println("1. Add Student");
             System.out.println("2. View All Students");
-            System.out.println("3. Search Student");
-            System.out.println("4. Update Student");
-            System.out.println("5. Delete Student");
-            System.out.println("6. Exit");
+            System.out.println("3. Search Student by ID");
+            System.out.println("4. Search Student by Name");
+            System.out.println("5. Update Student");
+            System.out.println("6. Delete Student");
+            System.out.println("7. Exit");
             System.out.print("Enter Choice: ");
             try {
     choice = input.nextInt();
@@ -37,19 +41,22 @@ public class Main {
                     searchStudent();
                     break;
                 case 4:
-                    updateStudent();
+                    searchStudentByName();
                     break;
                 case 5:
-                    deleteStudent();
+                    updateStudent();
                     break;
                 case 6:
+                    deleteStudent();
+                    break;
+                case 7:
                     System.out.println("Thank you for using Student Management System!");
                     break;
                 default:
                     System.out.println("Invalid Choice!");
             }
 
-        } while (choice != 6);
+        } while (choice != 7);
     }
 
     public static void addStudent() {
@@ -76,7 +83,9 @@ public class Main {
 
 students.add(new Student(id, name, age, course));
 System.out.println("Student Added Successfully!");
+saveToFile();
 }
+
 
 
 public static void viewStudents() {
@@ -98,6 +107,25 @@ public static void searchStudent() {
 
     for (Student s : students) {
         if (s.getId() == id) {
+            s.displayStudent();
+            found = true;
+        }
+    }
+
+    if (!found) {
+        System.out.println("Student Not Found.");
+    }
+}
+
+public static void searchStudentByName() {
+    input.nextLine();
+    System.out.print("Enter Student Name to Search: ");
+    String name = input.nextLine();
+
+    boolean found = false;
+
+    for (Student s : students) {
+        if (s.getName().equalsIgnoreCase(name)) {
             s.displayStudent();
             found = true;
         }
@@ -131,6 +159,8 @@ public static void updateStudent() {
 
             System.out.println("Student Updated Successfully!");
             found = true;
+
+            saveToFile();
         }
     }
 
@@ -150,6 +180,9 @@ public static void deleteStudent() {
             students.remove(i);
             System.out.println("Student Deleted Successfully!");
             found = true;
+
+            saveToFile();
+            
             break;
         }
     }
@@ -158,5 +191,48 @@ public static void deleteStudent() {
         System.out.println("Student Not Found.");
     }
 }
+
+public static void saveToFile() {
+    try {
+        FileWriter writer = new FileWriter("students.txt");
+
+        for (Student s : students) {
+            writer.write(s.getId() + "," + s.getName() + "," + s.getAge() + "," + s.getCourse() + "\n");
+        }
+
+        writer.close();
+    } catch (Exception e) {
+        System.out.println("Error saving file.");
+    }
+}
+
+public static void loadFromFile() {
+    try {
+        File file = new File("students.txt");
+
+        if (!file.exists()) {
+            return;
+        }
+
+        Scanner fileReader = new Scanner(file);
+
+        while (fileReader.hasNextLine()) {
+            String line = fileReader.nextLine();
+            String[] data = line.split(",");
+
+            int id = Integer.parseInt(data[0]);
+            String name = data[1];
+            int age = Integer.parseInt(data[2]);
+            String course = data[3];
+
+            students.add(new Student(id, name, age, course));
+        }
+
+        fileReader.close();
+    } catch (Exception e) {
+        System.out.println("Error loading file.");
+    }
+}
+
 }
 
